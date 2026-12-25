@@ -58,7 +58,7 @@ class InvalidSingleLineCommentDetector :
         beforeStart != null && !Character.isWhitespace(beforeStart) -> handlePrecedingSpace(context, source, start)
         group[0] != ' ' -> handleRecedingSpace(context, source, start)
         " " == group || group.trim().length != group.length - 1 -> handleTrailingWhiteSpace(context, source, start, end, group)
-        Character.isLowerCase(group[1]) -> handleFirstWordCapitalization(context, source, start, end, group)
+        Character.isLowerCase(group[1]) && !group.startsWith(" iOS") -> handleFirstWordCapitalization(context, source, start, end, group)
         allowedEndings.none { group.endsWith(it) } -> handlePeriod(context, source, start, end, group)
       }
     }
@@ -138,9 +138,11 @@ class InvalidSingleLineCommentDetector :
     )
     val shouldIgnore = ignores.any { group.startsWith(it) }
     val isLink = beforeStart != null && beforeStart == ':'
-    val isHttpLink = isUrl(group)
-    val startsWithQuote = group == "\""
-    return isEmpty || shouldIgnore || isLink || isHttpLink || startsWithQuote
+    val isUrl = isUrl(group)
+    val isEmail = isEmail(group)
+    val isNumber = group.trim().toLongOrNull() != null
+    val startsWithQuote = group.startsWith("\"")
+    return isEmpty || shouldIgnore || isLink || isUrl || isEmail || startsWithQuote || isNumber
   }
 
   private fun isUrl(string: String) = listOfNotNull(string, string.split(" ").lastOrNull())
@@ -148,8 +150,21 @@ class InvalidSingleLineCommentDetector :
       try {
         URL(it)
         true
-      } catch (ignore: MalformedURLException) {
+      } catch (_: MalformedURLException) {
         false
       }
     }
+
+  private fun isEmail(string: String) = listOfNotNull(string, string.split(" ").lastOrNull())
+    .any { it.removePrefix("<").removeSuffix(">").matches(EMAIL_REGEX) }
 }
+
+private val EMAIL_REGEX = Regex(
+  "[a-zA-Z0-9+._%\\-]{1,256}" +
+    "@" +
+    "[a-zA-Z0-9][a-zA-Z0-9\\-]{0,64}" +
+    "(" +
+    "\\." +
+    "[a-zA-Z0-9][a-zA-Z0-9\\-]{0,25}" +
+    ")+",
+)
