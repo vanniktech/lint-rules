@@ -229,7 +229,7 @@ class AnnotationOrderDetector :
             return@all false
           }
 
-          return@all true
+          true
         }
     }
   }
