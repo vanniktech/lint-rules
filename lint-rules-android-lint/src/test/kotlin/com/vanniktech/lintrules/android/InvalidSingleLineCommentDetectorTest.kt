@@ -317,6 +317,73 @@ class InvalidSingleLineCommentDetectorTest {
       .expectClean()
   }
 
+  @Test fun invalidSingleLineCommentEmailInComment() {
+    lint()
+      .files(
+        java(
+          """
+          package foo;
+
+          class Example {
+            public void foo() {
+              // foo@test.com
+              // Some name <blub@gmail.com>
+            }
+          }
+          """,
+        ).indented(),
+      )
+      .issues(ISSUE_INVALID_SINGLE_LINE_COMMENT)
+      .skipTestModes(TestMode.WHITESPACE)
+      .run()
+      .expectClean()
+  }
+
+  @Test fun invalidSingleLineCommentOnlyNumbers() {
+    lint()
+      .files(
+        kt(
+          """
+          val appleId = "premium_daily" // 6445242354
+          """,
+        ).indented(),
+      )
+      .issues(ISSUE_INVALID_SINGLE_LINE_COMMENT)
+      .skipTestModes(TestMode.WHITESPACE)
+      .run()
+      .expectClean()
+  }
+
+  @Test fun invalidSingleLineCommentIos() {
+    lint()
+      .files(
+        kt(
+          """
+          val appleId = "premium_daily" // iOS uses it.
+          """,
+        ).indented(),
+      )
+      .issues(ISSUE_INVALID_SINGLE_LINE_COMMENT)
+      .skipTestModes(TestMode.WHITESPACE)
+      .run()
+      .expectClean()
+  }
+
+  @Test fun ignoresDoubleSlashInSplitting() {
+    lint()
+      .files(
+        kt(
+          """
+          val parts = "premium_daily".split(" ", "'", "//", "-")
+          """,
+        ).indented(),
+      )
+      .issues(ISSUE_INVALID_SINGLE_LINE_COMMENT)
+      .skipTestModes(TestMode.WHITESPACE)
+      .run()
+      .expectClean()
+  }
+
   @Test fun invalidSingleLineCommentIgnoresJustComment() {
     lint()
       .files(
