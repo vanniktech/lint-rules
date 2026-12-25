@@ -31,6 +31,7 @@ private val annotationOrder = listOf(
   "SuppressWarnings",
   // Annotations.
   "Documented",
+  "Target",
   "Retention",
   "JvmStatic",
   // Dagger / JSR 305.
